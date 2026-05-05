@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 Industrial Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Overlay para estados críticos -->
+  <div id="criticalOverlay" class="critical-overlay"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="chip-icon">
+        <div class="chip-pins left">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="chip-body">ESP<br>32</div>
+        <div class="chip-pins right">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Industrial Monitor</h1>
+        <p class="brand-sub">Sistema de Monitoramento Ambiental · Wokwi ESP32</p>
+      </div>
+    </div>
+
+    <div class="global-status-widget" id="globalStatusWidget">
+      <svg class="status-ring-svg" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-fill" id="statusRingFill" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="status-center">
+        <div class="status-label-sm">STATUS</div>
+        <div class="status-val" id="statusVal">NORMAL</div>
+        <div class="status-desc" id="statusDesc">Todos OK</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="clock-box">
+        <div class="clock-time" id="clockTime">00:00:00</div>
+        <div class="clock-date" id="clockDate">--/--/----</div>
+      </div>
+      <div class="device-badge">
+        <span class="badge-dot pulsing"></span>
+        <span>ESP32 DevKit · Online</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard">
+
+    <!-- Sensores -->
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">⚡ Sensores em Tempo Real</h2>
+        <label class="autosim-toggle">
+          <input type="checkbox" id="autoSimCheck" onchange="toggleAutoSim(this.checked)">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-text">Simulação Automática</span>
+        </label>
+      </div>
+      <div class="sensors-grid" id="sensorsGrid"></div>
+    </section>
+
+    <!-- Linha inferior: Atuadores + Log -->
+    <section class="section bottom-row">
+
+      <div class="panel actuators-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Atuadores</h2>
+          <label class="sound-label">
+            <span>🔊</span>
+            <input type="checkbox" id="soundCheck" checked onchange="setSoundEnabled(this.checked)">
+            <span class="pill-toggle"></span>
+            <span class="sound-text">Som</span>
+          </label>
+        </div>
+
+        <div class="actuators-row">
+          <div class="actuator-widget" id="ledWidget">
+            <div class="led-assembly">
+              <div class="led-glow-ring" id="ledGlowRing"></div>
+              <div class="led-dome" id="ledDome">
+                <div class="led-shine"></div>
+              </div>
+            </div>
+            <div class="act-name">LED</div>
+            <div class="act-state" id="ledStateText">DESLIGADO</div>
+          </div>
+
+          <div class="actuator-widget" id="buzzerWidget">
+            <div class="buzzer-assembly">
+              <div class="sound-ring sr1" id="sr1"></div>
+              <div class="sound-ring sr2" id="sr2"></div>
+              <div class="sound-ring sr3" id="sr3"></div>
+              <div class="buzzer-core" id="buzzerCore">📢</div>
+            </div>
+            <div class="act-name">BUZZER</div>
+            <div class="act-state" id="buzzerStateText">SILENCIOSO</div>
+          </div>
+        </div>
+
+        <div class="alerts-box">
+          <div class="alerts-title">Alertas Ativos</div>
+          <div id="alertsContainer" class="alerts-list">
+            <div class="no-alerts">✓ Nenhum alerta ativo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel cloud-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">☁️ Transmissão MQTT / API REST</h2>
+          <div class="cloud-badge" id="cloudBadge">
+            <span class="cloud-dot" id="cloudDot"></span>
+            <span id="cloudLabel">Aguardando...</span>
+          </div>
+        </div>
+        <div class="log-terminal" id="logTerminal">
+          <div class="log-welcome"><span class="prompt">$</span> Conectando ao broker MQTT em mqtt://iot.esp32.local:1883...</div>
+        </div>
+        <div class="terminal-footer">
+          <span class="log-count" id="logCount">0 pacotes enviados</span>
+          <button class="btn-clear" onclick="clearLog()">🗑 Limpar</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Cenários -->
+    <section class="section scenarios-section">
+      <h2 class="section-title">🎬 Cenários de Simulação</h2>
+      <div class="scenarios-grid" id="scenariosGrid"></div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
